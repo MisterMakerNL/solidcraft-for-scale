@@ -1,0 +1,9 @@
+{
+  "entry": "add",
+  "design": "plate.sc",
+  "params": {"object": "dog"},
+  "expect": {
+    "reply": {"result": {"object": "dog"}},
+    "model": {"body_count": 2}
+  }
+}

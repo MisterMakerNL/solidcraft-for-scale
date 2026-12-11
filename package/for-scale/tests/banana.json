@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "banana"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "object": "banana"
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

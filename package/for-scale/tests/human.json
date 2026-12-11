@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "human"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "object": "human"
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

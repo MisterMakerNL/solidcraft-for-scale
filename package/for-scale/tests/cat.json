@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "cat"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "object": "cat"
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

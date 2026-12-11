@@ -1,0 +1,30 @@
+{
+  "id": "for-scale",
+  "name": "For Scale",
+  "version": "0.1.0",
+  "description": "Puts a familiar object at its real size next to your part: a coin, a banana, a cat, a dog, a person, an elephant or the Empire State Building.",
+  "capabilities": ["commands@0.2"],
+  "updates": {"github": "MisterMakerNL/solidcraft-for-scale"},
+  "runtime": {
+    "module": "for-scale.wasm",
+    "commands": ["appearance.assign", "inspect.measure", "solid.cylinder", "timeline.add"],
+    "entries": [{
+      "name": "add",
+      "effect": "edit",
+      "input_schema": {"type": "object", "properties": {
+        "object": {"type": "string", "title": "For scale", "default": "banana", "oneOf": [
+          {"const": "penny", "title": "US penny (19 mm)"},
+          {"const": "euro", "title": "1 euro coin (23 mm)"},
+          {"const": "banana", "title": "Banana (18 cm)"},
+          {"const": "cat", "title": "Cat, sitting (30 cm)"},
+          {"const": "dog", "title": "Dog (50 cm)"},
+          {"const": "human", "title": "Person (1.75 m)"},
+          {"const": "elephant", "title": "Elephant (3.2 m)"},
+          {"const": "empire_state", "title": "Empire State Building (443 m)"}
+        ]}
+      }},
+      "slots": [{"kind": "ribbon", "name": "Model", "label": "For Scale"}]
+    }],
+    "limits": {"fuel": 2000000000, "memory_mib": 64, "deadline_ms": 5000}
+  }
+}
