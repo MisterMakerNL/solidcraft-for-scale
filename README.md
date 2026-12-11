@@ -7,7 +7,7 @@ its real size next to your part, so a picture shows how big it is.
 
 **Model › For Scale** asks what you want beside your part, with a picture of each:
 
-<img src="docs/images/dialog.png" alt="The For Scale dialog with a picture of each object" width="420">
+![The For Scale dialog with its picture of each object open over a part, coins and a banana](docs/images/dialog.png)
 
 
 | Choice | Size |
