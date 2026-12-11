@@ -5,7 +5,10 @@ its real size next to your part, so a picture shows how big it is.
 
 ![A part with a 1 euro coin, a US penny and a banana beside it](docs/images/desk.png)
 
-**Model › For Scale** asks what you want beside your part:
+**Model › For Scale** asks what you want beside your part, with a picture of each:
+
+<img src="docs/images/dialog.png" alt="The For Scale dialog with a picture of each object" width="420">
+
 
 | Choice | Size |
 |---|---|
