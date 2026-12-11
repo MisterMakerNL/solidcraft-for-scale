@@ -21,9 +21,13 @@ $B models-src/horse.glb models/horse.bin --target-mm 1700 --pose Idle \
   --part Muzzle=muzzle --part Hooves=hooves --part Eye_Black=eyes --part Eye_White=eyes
 $B models-src/elephant.glb models/elephant.bin --target-mm 3200 \
   --nearest "#4b4b49=skin" --nearest "#f4efec=tusks" --color skin=#8E8A84
-$B models-src/trex.glb models/trex.bin --target-mm 12300 --measure length --pose "Armature|TRex_Idle" \
+# The T. rex model holds its big head high: scaled by height (4.5 m to the top of its head), in its
+# rest pose, which keeps the tail level instead of raised.
+$B models-src/trex.glb models/trex.bin --target-mm 4500 \
   --part Green=skin --part LightGreen=stripes --part LightYellow=belly --part Red=mouth --part Black="eyes and claws"
 $B models-src/whale.glb models/whale.bin --target-mm 14000 --measure length --part Top=back --part Bottom=belly
-$B models-src/diplodocus.glb models/diplodocus.bin --target-mm 26000 --measure length \
+# The Diplodocus model's tail is short for the animal: 22 m long puts its back at about 4.4 m, as
+# the real animal's hips (it was 24 to 26 m long).
+$B models-src/diplodocus.glb models/diplodocus.bin --target-mm 22000 --measure length \
   --part "#656474=skin" --part "#ba9f98=belly" --part "#1b1612=eyes and claws"
 $B models-src/empire-state.glb models/empire-state.bin --target-mm 443200 --part mat22=walls --part mat23=windows

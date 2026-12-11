@@ -87,17 +87,17 @@
                 {
                   "const": "trex",
                   "x-solidcraft-image": "pictures/trex.png",
-                  "title": "T. rex (12.3 m)"
+                  "title": "T. rex (4.5 m tall)"
                 },
                 {
                   "const": "whale",
                   "x-solidcraft-image": "pictures/whale.png",
-                  "title": "Humpback whale (14 m)"
+                  "title": "Humpback whale (14 m long)"
                 },
                 {
                   "const": "diplodocus",
                   "x-solidcraft-image": "pictures/diplodocus.png",
-                  "title": "Diplodocus (26 m)"
+                  "title": "Diplodocus (22 m long)"
                 },
                 {
                   "const": "empire_state",

@@ -23,9 +23,9 @@ its real size next to your part, so a picture shows how big it is.
 | Person | 1.75 m tall |
 | Horse | 1.7 m tall |
 | Elephant | 3.2 m tall |
-| T. rex | 12.3 m long |
+| T. rex | 4.5 m tall (head held high) |
 | Humpback whale | 14 m long |
-| Diplodocus | 26 m long |
+| Diplodocus | 22 m long, back about 4.4 m high |
 | Empire State Building | 443.2 m tall |
 
 Each object comes in colour: one body per colour (for example "Dog for scale (coat)"), all in
