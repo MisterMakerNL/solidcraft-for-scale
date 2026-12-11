@@ -1,4 +1,4 @@
-# For Scale
+# Opensourcecad.nl For scale plugin
 
 A [SolidCraft](https://github.com/tangency-labs/solidcraft) plugin that puts a familiar object at
 its real size next to your part, so a picture shows how big it is.
@@ -9,12 +9,15 @@ its real size next to your part, so a picture shows how big it is.
 |---|---|
 | US penny | Ø 19.05 × 1.52 mm (an exact cylinder) |
 | 1 euro coin | Ø 23.25 × 2.33 mm (an exact cylinder) |
-| Banana | 180 mm long, yellow |
+| Banana | 180 mm long |
 | Cat, sitting | 300 mm tall |
 | Dog (Shiba Inu) | 500 mm tall |
 | Person | 1.75 m tall |
 | Elephant | 3.2 m tall |
 | Empire State Building | 443.2 m tall |
+
+Each object comes in colour: one body per colour (for example "Dog for scale (coat)"), all in
+one feature.
 
 The object stands on the lowest point of your design, just past it on +X and centred on it in Y
 (at the origin in an empty design). It is an ordinary feature: one undo step, and it stays in the
@@ -37,7 +40,9 @@ solidcraft-cli plugin test package/for-scale --require-cases
 ```
 
 To change or add a model, bake a `.glb` with `python tools/bake.py in.glb models/name.bin --target-mm N`
-(`--measure length` for the longest side instead of the height), add it to `MESHES` in
+(`--measure length` for the longest side instead of the height; `--part MATERIAL=LABEL` names or
+merges colour parts, `--color LABEL=#rrggbb` overrides one). `tools/bake-all.sh` bakes the
+current models. Add it to `MESHES` in
 `plugin/src/lib.rs` and to the dropdown in `plugin.json`, and credit it in ATTRIBUTION.md. Its dropdown picture is a render of the plugin's own result:
 `solidcraft-cli plugin test package/for-scale --out out`, then
 `solidcraft-cli snapshot --in out/<name>.sc --out package/for-scale/pictures/<name>.png --width 512 --height 512 --view iso --no-grid --no-axes --transparent`.

@@ -1,4 +1,4 @@
-//! For Scale: puts a familiar object, at its real size, next to the part in the open design.
+//! Opensourcecad.nl For scale plugin: puts a familiar object, at its real size, next to the part in the open design.
 //!
 //! Coins are built as exact cylinders. Everything else is a low-poly mesh baked by
 //! `tools/bake.py` (millimetres, Z up, centred on X/Y, standing on Z = 0) and added as an
@@ -18,17 +18,15 @@ struct MeshObject {
     key: &'static str,
     name: &'static str,
     bytes: &'static [u8],
-    /// Its colour, `#rrggbb`, or `None` to keep the default look.
-    color: Option<&'static str>,
 }
 
 const MESHES: &[MeshObject] = &[
-    MeshObject { key: "banana", name: "Banana for scale", bytes: include_bytes!("../../models/banana.bin"), color: Some("#F2D13A") },
-    MeshObject { key: "cat", name: "Cat for scale", bytes: include_bytes!("../../models/cat.bin"), color: None },
-    MeshObject { key: "dog", name: "Dog for scale", bytes: include_bytes!("../../models/dog.bin"), color: None },
-    MeshObject { key: "human", name: "Person for scale", bytes: include_bytes!("../../models/human.bin"), color: None },
-    MeshObject { key: "elephant", name: "Elephant for scale", bytes: include_bytes!("../../models/elephant.bin"), color: None },
-    MeshObject { key: "empire_state", name: "Empire State Building for scale", bytes: include_bytes!("../../models/empire-state.bin"), color: None },
+    MeshObject { key: "banana", name: "Banana for scale", bytes: include_bytes!("../../models/banana.bin") },
+    MeshObject { key: "cat", name: "Cat for scale", bytes: include_bytes!("../../models/cat.bin") },
+    MeshObject { key: "dog", name: "Dog for scale", bytes: include_bytes!("../../models/dog.bin") },
+    MeshObject { key: "human", name: "Person for scale", bytes: include_bytes!("../../models/human.bin") },
+    MeshObject { key: "elephant", name: "Elephant for scale", bytes: include_bytes!("../../models/elephant.bin") },
+    MeshObject { key: "empire_state", name: "Empire State Building for scale", bytes: include_bytes!("../../models/empire-state.bin") },
 ];
 
 /// A coin: key, name, diameter and thickness in mm, and colour.
@@ -56,21 +54,22 @@ impl Guest for Plugin {
         }
 
         let object = MESHES.iter().find(|m| m.key == key).ok_or_else(|| invalid("object", format!("unknown object `{key}`")))?;
-        let mesh = Mesh::read(object.bytes).ok_or_else(|| invalid("object", format!("the {key} model is damaged")))?;
-        let size = mesh.size();
+        let parts = Part::read_all(object.bytes).ok_or_else(|| invalid("object", format!("the {key} model is damaged")))?;
+        let size = size_of(&parts);
         let at = place(design, size[0], size[1]);
-        let positions: Vec<f64> = mesh
-            .positions
-            .chunks_exact(3)
-            .flat_map(|p| [round(p[0] + at[0]), round(p[1] + at[1]), round(p[2] + at[2])])
+        let meshes: Vec<Value> = parts
+            .iter()
+            .map(|part| {
+                let positions: Vec<f64> =
+                    part.positions.chunks_exact(3).flat_map(|p| [round(p[0] + at[0]), round(p[1] + at[1]), round(p[2] + at[2])]).collect();
+                json!({"name": part_name(object.name, &part.label, parts.len()), "positions": positions, "triangles": part.triangles})
+            })
             .collect();
-        let feature = json!({
-            "type": "mesh_import", "name": object.name, "file": format!("{key}.glb"),
-            "meshes": [{"name": object.name, "positions": positions, "triangles": mesh.triangles}]
-        });
+        let feature = json!({"type": "mesh_import", "name": object.name, "file": format!("{key}.glb"), "meshes": meshes});
         commands::run("timeline.add", &json!({"feature": feature}).to_string())?;
-        if let Some(color) = object.color {
-            commands::run("appearance.assign", &json!({"bodies": [object.name], "color": color}).to_string())?;
+        for part in &parts {
+            let body = part_name(object.name, &part.label, parts.len());
+            commands::run("appearance.assign", &json!({"bodies": [body], "color": part.color}).to_string())?;
         }
         Ok(json!({"object": key, "size_mm": size}).to_string())
     }
@@ -113,37 +112,61 @@ fn round(v: f64) -> f64 {
     (v * 100.0).round() / 100.0
 }
 
-/// The baked format: u32 vertex count, u32 triangle count, f32 xyz each, u32 abc each.
-struct Mesh {
+/// A body's name: the object's, and the part's in brackets when there are several.
+fn part_name(object: &str, part: &str, parts: usize) -> String {
+    if parts > 1 { format!("{object} ({part})") } else { object.to_string() }
+}
+
+/// Width, depth and height in mm of all the parts together.
+fn size_of(parts: &[Part]) -> [f64; 3] {
+    let mut lo = [f64::INFINITY; 3];
+    let mut hi = [f64::NEG_INFINITY; 3];
+    for p in parts.iter().flat_map(|part| part.positions.chunks_exact(3)) {
+        for k in 0..3 {
+            lo[k] = lo[k].min(p[k]);
+            hi[k] = hi[k].max(p[k]);
+        }
+    }
+    [round(hi[0] - lo[0]), round(hi[1] - lo[1]), round(hi[2] - lo[2])]
+}
+
+/// One colour of a baked model (see `tools/bake.py` for the format).
+struct Part {
+    label: String,
+    color: String,
     positions: Vec<f64>,
     triangles: Vec<u32>,
 }
 
-impl Mesh {
-    fn read(bytes: &[u8]) -> Option<Mesh> {
-        let word = |i: usize| -> Option<[u8; 4]> { bytes.get(i..i + 4)?.try_into().ok() };
-        let vertices = u32::from_le_bytes(word(0)?) as usize;
-        let triangles = u32::from_le_bytes(word(4)?) as usize;
-        let tri_start = 8 + vertices.checked_mul(12)?;
-        if bytes.len() != tri_start.checked_add(triangles.checked_mul(12)?)? {
+impl Part {
+    fn read_all(bytes: &[u8]) -> Option<Vec<Part>> {
+        let mut at = 0usize;
+        let mut take = |n: usize| -> Option<&[u8]> {
+            let slice = bytes.get(at..at.checked_add(n)?)?;
+            at += n;
+            Some(slice)
+        };
+        if take(4)? != b"FS2\0" {
             return None;
         }
-        let positions = (0..vertices * 3).map(|i| word(8 + i * 4).map(|w| f64::from(f32::from_le_bytes(w)))).collect::<Option<Vec<_>>>()?;
-        let triangles = (0..triangles * 3).map(|i| word(tri_start + i * 4).map(u32::from_le_bytes)).collect::<Option<Vec<_>>>()?;
-        triangles.iter().all(|&t| (t as usize) < vertices).then_some(Mesh { positions, triangles })
-    }
-
-    /// Width, depth and height in mm.
-    fn size(&self) -> [f64; 3] {
-        let mut lo = [f64::INFINITY; 3];
-        let mut hi = [f64::NEG_INFINITY; 3];
-        for p in self.positions.chunks_exact(3) {
-            for k in 0..3 {
-                lo[k] = lo[k].min(p[k]);
-                hi[k] = hi[k].max(p[k]);
+        let word = |b: &[u8]| -> Option<u32> { Some(u32::from_le_bytes(b.try_into().ok()?)) };
+        let count = word(take(4)?)?;
+        let mut parts = Vec::new();
+        for _ in 0..count {
+            let rgb = take(4)?;
+            let color = format!("#{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2]);
+            let len = word(take(4)?)? as usize;
+            let label = String::from_utf8(take(len)?.to_vec()).ok()?;
+            let vertices = word(take(4)?)? as usize;
+            let triangles = word(take(4)?)? as usize;
+            let positions = take(vertices.checked_mul(12)?)?.chunks_exact(4).map(|w| word(w).map(|u| f64::from(f32::from_bits(u)))).collect::<Option<Vec<_>>>()?;
+            let triangles = take(triangles.checked_mul(12)?)?.chunks_exact(4).map(word).collect::<Option<Vec<_>>>()?;
+            if triangles.iter().any(|&t| t as usize >= vertices) {
+                return None;
             }
+            parts.push(Part { label, color, positions, triangles });
         }
-        [round(hi[0] - lo[0]), round(hi[1] - lo[1]), round(hi[2] - lo[2])]
+        (at == bytes.len() && !parts.is_empty()).then_some(parts)
     }
 }
 

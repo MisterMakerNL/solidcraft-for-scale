@@ -1,8 +1,14 @@
-"""Bake a .glb into the plugin's mesh format: one mesh, millimetres, Z up,
-centred on X/Y, standing on Z = 0, scaled so one dimension matches real life.
+"""Bake a .glb into the plugin's mesh format: millimetres, Z up, centred on X/Y, standing on
+Z = 0, scaled so one dimension matches real life, with one part per colour.
 
-usage: python -I bake.py in.glb out.bin --target-mm N [--measure height|length] [--yaw DEG] [--no-skin-root]
-out.bin: u32 vertex count, u32 triangle count, f32 xyz per vertex, u32 abc per triangle (little endian).
+usage: python -I bake.py in.glb out.bin --target-mm N [--measure height|length] [--yaw DEG]
+         [--part MATERIAL=LABEL]... [--color LABEL=#rrggbb]...
+--part names the part a file material goes into (materials with one label become one part;
+unnamed materials keep their own name). --color sets a part's colour instead of the file's.
+
+out.bin (little endian): b"FS2\0", u32 part count, then per part: u8 r, g, b, 0; u32 label
+length and the UTF-8 label; u32 vertex count, u32 triangle count, f32 xyz per vertex, u32 abc
+per triangle (indices into this part's vertices).
 """
 import json, math, struct, sys, argparse
 
@@ -51,9 +57,13 @@ def main():
     ap.add_argument('--measure', choices=['height', 'length'], default='height')
     ap.add_argument('--yaw', type=float, default=0.0)
     ap.add_argument('--no-skin-root', action='store_true', help='skinned meshes: ignore node transforms')
+    ap.add_argument('--part', action='append', default=[])
+    ap.add_argument('--color', action='append', default=[])
     o = ap.parse_args()
+    labels = dict(a.split('=', 1) for a in o.part)
+    colors = dict(a.split('=', 1) for a in o.color)
     doc, binc = read_glb(o.src)
-    pos, tris = [], []
+    pos, tris, tri_label, base = [], [], [], {}
     def walk(ni, parent):
         n = doc['nodes'][ni]
         m = mat_mul(parent, node_matrix(n))
@@ -66,7 +76,12 @@ def main():
                 for x, y, z in v:
                     pos.append([use[r][0]*x + use[r][1]*y + use[r][2]*z + use[r][3] for r in range(3)])
                 idx = [i[0] for i in accessor(doc, binc, p['indices'])] if 'indices' in p else list(range(len(v)))
-                tris.extend((start + idx[k], start + idx[k+1], start + idx[k+2]) for k in range(0, len(idx) - 2, 3))
+                mat = doc.get('materials', [{}])[p['material']] if 'material' in p else {}
+                label = labels.get(mat.get('name', ''), mat.get('name') or 'body')
+                new = [(start + idx[k], start + idx[k+1], start + idx[k+2]) for k in range(0, len(idx) - 2, 3)]
+                tris.extend(new); tri_label.extend([label] * len(new))
+                rgba = mat.get('pbrMetallicRoughness', {}).get('baseColorFactor', [0.6, 0.6, 0.6, 1])
+                base.setdefault(label, []).append((len(new), rgba))
         for c in n.get('children', []): walk(c, m)
     eye = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]
     for ni in doc['scenes'][doc.get('scene', 0)]['nodes']: walk(ni, eye)
@@ -79,11 +94,30 @@ def main():
     f = o.target_mm / ref
     mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]
     pos = [[(x - mid[0]) * f, (y - mid[1]) * f, (z - lo[2]) * f] for x, y, z in pos]
+    def srgb(c):  # glTF colours are linear
+        c = max(0.0, min(1.0, c))
+        return round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055))
+    parts = []
+    for label in dict.fromkeys(tri_label):
+        if label in colors:
+            h = colors[label].lstrip('#'); rgb = [int(h[i:i+2], 16) for i in (0, 2, 4)]
+        else:  # the colour of the biggest material in the part
+            rgb = [srgb(c) for c in max(base[label], key=lambda b: b[0])[1][:3]]
+        mine = [t for t, l in zip(tris, tri_label) if l == label]
+        remap = {}
+        for t in mine:
+            for v in t: remap.setdefault(v, len(remap))
+        parts.append((label, rgb, [pos[v] for v in remap], [tuple(remap[v] for v in t) for t in mine]))
     with open(o.dst, 'wb') as out:
-        out.write(struct.pack('<II', len(pos), len(tris)))
-        for p in pos: out.write(struct.pack('<3f', *p))
-        for t in tris: out.write(struct.pack('<3I', *t))
+        out.write(b'FS2\0' + struct.pack('<I', len(parts)))
+        for label, rgb, ppos, ptris in parts:
+            name = label.encode()
+            out.write(struct.pack('<4BI', *rgb, 0, len(name)) + name + struct.pack('<II', len(ppos), len(ptris)))
+            for p in ppos: out.write(struct.pack('<3f', *p))
+            for t in ptris: out.write(struct.pack('<3I', *t))
     print(f'{o.src}: {len(pos)} vertices, {len(tris)} triangles, size mm',
           [round(e * f, 1) for e in ext])
+    for label, rgb, ppos, ptris in parts:
+        print(f'    {label}: #{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x}, {len(ptris)} triangles')
 
 main()

@@ -1,6 +1,6 @@
 {
   "id": "for-scale",
-  "name": "For Scale",
+  "name": "Opensourcecad.nl For scale plugin",
   "version": "0.2.0",
   "description": "Puts a familiar object at its real size next to your part: a coin, a banana, a cat, a dog, a person, an elephant or the Empire State Building.",
   "capabilities": ["commands@0.2"],
