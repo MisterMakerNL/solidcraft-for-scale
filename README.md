@@ -3,6 +3,8 @@
 A [SolidCraft](https://github.com/tangency-labs/solidcraft) plugin that puts a familiar object at
 its real size next to your part, so a picture shows how big it is.
 
+![A part with a 1 euro coin, a US penny and a banana beside it](docs/images/desk.png)
+
 **Model › For Scale** asks what you want beside your part:
 
 | Choice | Size |
@@ -18,6 +20,8 @@ its real size next to your part, so a picture shows how big it is.
 
 Each object comes in colour: one body per colour (for example "Dog for scale (coat)"), all in
 one feature.
+
+![From a coin to an elephant: the part, the coins, the banana, a cat, a dog, a person and an elephant, each at real size](docs/images/lineup.png)
 
 The object stands on the lowest point of your design, just past it on +X and centred on it in Y
 (at the origin in an empty design). It is an ordinary feature: one undo step, and it stays in the
