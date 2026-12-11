@@ -1,3 +1,4 @@
+<img width="2055" height="1238" alt="for scale plugin front" src="https://github.com/user-attachments/assets/4ab21dfd-f524-4058-88ab-7fcd69595a18" />
 # Opensourcecad.nl For scale plugin
 
 A [SolidCraft](https://github.com/tangency-labs/solidcraft) plugin that puts a familiar object at
