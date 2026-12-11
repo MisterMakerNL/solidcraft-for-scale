@@ -8,6 +8,6 @@ cp ../ATTRIBUTION.md ../LICENSE ../package/for-scale/
 cd ../package/for-scale
 mkdir -p ../../dist
 rm -f ../../dist/for-scale.zip
-if command -v zip >/dev/null 2>&1; then zip -q ../../dist/for-scale.zip plugin.json for-scale.wasm ATTRIBUTION.md LICENSE
-else python -c "import zipfile; z=zipfile.ZipFile('../../dist/for-scale.zip','w',zipfile.ZIP_DEFLATED); [z.write(f) for f in ('plugin.json','for-scale.wasm','ATTRIBUTION.md','LICENSE')]"; fi
+if command -v zip >/dev/null 2>&1; then zip -q ../../dist/for-scale.zip plugin.json for-scale.wasm ATTRIBUTION.md LICENSE pictures/*.png
+else python -c "import zipfile; z=zipfile.ZipFile('../../dist/for-scale.zip','w',zipfile.ZIP_DEFLATED); import glob; [z.write(f) for f in ['plugin.json','for-scale.wasm','ATTRIBUTION.md','LICENSE']+sorted(glob.glob('pictures/*.png'))]"; fi
 echo built dist/for-scale.zip

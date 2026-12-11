@@ -31,8 +31,9 @@ const MESHES: &[MeshObject] = &[
     MeshObject { key: "empire_state", name: "Empire State Building for scale", bytes: include_bytes!("../../models/empire-state.bin"), color: None },
 ];
 
-/// A coin: name, diameter and thickness in mm.
-const COINS: &[(&str, &str, f64, f64)] = &[("penny", "US penny for scale", 19.05, 1.52), ("euro", "1 euro coin for scale", 23.25, 2.33)];
+/// A coin: key, name, diameter and thickness in mm, and colour.
+const COINS: &[(&str, &str, f64, f64, &str)] =
+    &[("penny", "US penny for scale", 19.05, 1.52, "#B4683C"), ("euro", "1 euro coin for scale", 23.25, 2.33, "#C8A94E")];
 
 impl Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
@@ -43,13 +44,14 @@ impl Guest for Plugin {
         let key = params.get("object").and_then(Value::as_str).unwrap_or("banana");
         let design = design_box()?;
 
-        if let Some(&(_, name, diameter, thickness)) = COINS.iter().find(|c| c.0 == key) {
+        if let Some(&(_, name, diameter, thickness, color)) = COINS.iter().find(|c| c.0 == key) {
             let [x, y, z] = place(design, diameter, diameter);
             let args = json!({
                 "diameter": diameter, "height": thickness, "base": [x, y, z],
                 "operation": "new_body", "name": name, "body_name": name
             });
             commands::run("solid.cylinder", &args.to_string())?;
+            commands::run("appearance.assign", &json!({"bodies": [name], "color": color}).to_string())?;
             return Ok(json!({"object": key, "size_mm": [diameter, diameter, thickness]}).to_string());
         }
 

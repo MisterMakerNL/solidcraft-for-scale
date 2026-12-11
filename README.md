@@ -38,7 +38,9 @@ solidcraft-cli plugin test package/for-scale --require-cases
 
 To change or add a model, bake a `.glb` with `python tools/bake.py in.glb models/name.bin --target-mm N`
 (`--measure length` for the longest side instead of the height), add it to `MESHES` in
-`plugin/src/lib.rs` and to the dropdown in `plugin.json`, and credit it in ATTRIBUTION.md.
+`plugin/src/lib.rs` and to the dropdown in `plugin.json`, and credit it in ATTRIBUTION.md. Its dropdown picture is a render of the plugin's own result:
+`solidcraft-cli plugin test package/for-scale --out out`, then
+`solidcraft-cli snapshot --in out/<name>.sc --out package/for-scale/pictures/<name>.png --width 512 --height 512 --view iso --no-grid --no-axes --transparent`.
 
 ## Credits
 
