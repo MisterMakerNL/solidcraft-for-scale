@@ -57,12 +57,12 @@
                 {
                   "const": "cat",
                   "x-solidcraft-image": "pictures/cat.png",
-                  "title": "Cat, sitting (30 cm)"
+                  "title": "Cat, sitting (33 cm)"
                 },
                 {
                   "const": "chicken",
                   "x-solidcraft-image": "pictures/chicken.png",
-                  "title": "Chicken (40 cm)"
+                  "title": "Chicken (36 cm)"
                 },
                 {
                   "const": "dog",
@@ -77,7 +77,7 @@
                 {
                   "const": "horse",
                   "x-solidcraft-image": "pictures/horse.png",
-                  "title": "Horse (1.7 m)"
+                  "title": "Horse (1.6 m at the shoulder)"
                 },
                 {
                   "const": "elephant",

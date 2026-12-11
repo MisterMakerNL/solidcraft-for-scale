@@ -21,6 +21,7 @@
     { "path": "docs/images/cover.png", "role": "image" },
     { "path": "docs/images/dialog.png", "role": "image" },
     { "path": "docs/images/lineup.png", "role": "image" },
+    { "path": "docs/images/lineup-small.png", "role": "image" },
     { "path": "docs/images/desk.png", "role": "image" }
   ]
 }

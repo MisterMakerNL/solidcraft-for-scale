@@ -17,11 +17,11 @@ its real size next to your part, so a picture shows how big it is.
 | 1 euro coin | Ø 23.25 × 2.33 mm (an exact cylinder) |
 | UK pound coin | 23.43 mm across, 2.8 mm thick (an exact 12-sided prism) |
 | Banana | 180 mm long |
-| Cat, sitting | 300 mm tall |
-| Chicken | 400 mm tall |
+| Cat, sitting | 330 mm tall |
+| Chicken | 360 mm tall |
 | Dog (Shiba Inu) | 500 mm tall |
 | Person | 1.75 m tall |
-| Horse | 1.7 m tall |
+| Horse | 1.6 m at the shoulder |
 | Elephant | 3.2 m tall |
 | T. rex | 4.5 m tall (head held high) |
 | Humpback whale | 14 m long |
@@ -31,10 +31,13 @@ its real size next to your part, so a picture shows how big it is.
 Each object comes in colour: one body per colour (for example "Dog for scale (coat)"), all in
 one feature.
 
-![From a coin to an elephant: the part, the coins, the banana, a cat, a dog, a person and an elephant, each at real size](docs/images/lineup.png)
+![From a coin to a Diplodocus: every object side by side at real size, seen from the front](docs/images/lineup.png)
+
+![Close up: the part, the pound coin, the banana, the cat, the chicken, the dog, the person and the horse](docs/images/lineup-small.png)
 
 The object stands on the lowest point of your design, just past it on +X and centred on it in Y
-(at the origin in an empty design). It is an ordinary feature: one undo step, and it stays in the
+(at the origin in an empty design). Animals stand side-on, facing your part, so the Front view
+shows them in profile. It is an ordinary feature: one undo step, and it stays in the
 design without the plugin. Delete it when you are done.
 
 ## Install
