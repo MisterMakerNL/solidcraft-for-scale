@@ -1,7 +1,7 @@
 {
   "id": "for-scale",
   "name": "Opensourcecad.nl For scale plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Puts a familiar object at its real size next to your part: a coin, a banana, a cat, a dog, a person, an elephant or the Empire State Building.",
   "capabilities": ["commands@0.2"],
   "updates": {"github": "MisterMakerNL/solidcraft-for-scale"},
@@ -11,7 +11,7 @@
     "entries": [{
       "name": "add",
       "effect": "edit",
-      "input_schema": {"type": "object", "properties": {
+      "input_schema": {"type": "object", "x-solidcraft-icon": "icons/for_scale.svg", "properties": {
         "object": {"type": "string", "title": "For scale", "default": "banana", "oneOf": [
           {"const": "penny", "x-solidcraft-image": "pictures/penny.png", "title": "US penny (19 mm)"},
           {"const": "euro", "x-solidcraft-image": "pictures/euro.png", "title": "1 euro coin (23 mm)"},
