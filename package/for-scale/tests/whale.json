@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "whale"
+  },
+  "expect": {
+    "model": {
+      "body_count": 2
+    },
+    "reply": {
+      "result": {
+        "object": "whale"
+      }
+    }
+  }
+}

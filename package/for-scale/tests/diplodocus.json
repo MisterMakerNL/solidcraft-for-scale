@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "diplodocus"
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    },
+    "reply": {
+      "result": {
+        "object": "diplodocus"
+      }
+    }
+  }
+}

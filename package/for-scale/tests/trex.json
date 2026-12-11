@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "trex"
+  },
+  "expect": {
+    "model": {
+      "body_count": 5
+    },
+    "reply": {
+      "result": {
+        "object": "trex"
+      }
+    }
+  }
+}

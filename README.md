@@ -15,11 +15,17 @@ its real size next to your part, so a picture shows how big it is.
 |---|---|
 | US penny | Ø 19.05 × 1.52 mm (an exact cylinder) |
 | 1 euro coin | Ø 23.25 × 2.33 mm (an exact cylinder) |
+| UK pound coin | 23.43 mm across, 2.8 mm thick (an exact 12-sided prism) |
 | Banana | 180 mm long |
 | Cat, sitting | 300 mm tall |
+| Chicken | 400 mm tall |
 | Dog (Shiba Inu) | 500 mm tall |
 | Person | 1.75 m tall |
+| Horse | 1.7 m tall |
 | Elephant | 3.2 m tall |
+| T. rex | 12.3 m long |
+| Humpback whale | 14 m long |
+| Diplodocus | 26 m long |
 | Empire State Building | 443.2 m tall |
 
 Each object comes in colour: one body per colour (for example "Dog for scale (coat)"), all in

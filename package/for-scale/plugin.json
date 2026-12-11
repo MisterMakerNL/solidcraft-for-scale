@@ -1,30 +1,126 @@
 {
   "id": "for-scale",
   "name": "Opensourcecad.nl For scale plugin",
-  "version": "0.2.2",
-  "description": "Puts a familiar object at its real size next to your part: a coin, a banana, a cat, a dog, a person, an elephant or the Empire State Building.",
-  "capabilities": ["commands@0.2"],
-  "updates": {"github": "MisterMakerNL/solidcraft-for-scale"},
+  "version": "0.3.0",
+  "description": "Puts a familiar object at its real size next to your part: a coin, a banana, a chicken, a cat, a dog, a person, a horse, an elephant, a T. rex, a whale, a Diplodocus or the Empire State Building.",
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "updates": {
+    "github": "MisterMakerNL/solidcraft-for-scale"
+  },
   "runtime": {
     "module": "for-scale.wasm",
-    "commands": ["appearance.assign", "inspect.measure", "solid.cylinder", "timeline.add"],
-    "entries": [{
-      "name": "add",
-      "effect": "edit",
-      "input_schema": {"type": "object", "x-solidcraft-icon": "icons/for_scale.svg", "properties": {
-        "object": {"type": "string", "title": "For scale", "default": "banana", "oneOf": [
-          {"const": "penny", "x-solidcraft-image": "pictures/penny.png", "title": "US penny (19 mm)"},
-          {"const": "euro", "x-solidcraft-image": "pictures/euro.png", "title": "1 euro coin (23 mm)"},
-          {"const": "banana", "x-solidcraft-image": "pictures/banana.png", "title": "Banana (18 cm)"},
-          {"const": "cat", "x-solidcraft-image": "pictures/cat.png", "title": "Cat, sitting (30 cm)"},
-          {"const": "dog", "x-solidcraft-image": "pictures/dog.png", "title": "Dog (50 cm)"},
-          {"const": "human", "x-solidcraft-image": "pictures/human.png", "title": "Person (1.75 m)"},
-          {"const": "elephant", "x-solidcraft-image": "pictures/elephant.png", "title": "Elephant (3.2 m)"},
-          {"const": "empire_state", "x-solidcraft-image": "pictures/empire_state.png", "title": "Empire State Building (443 m)"}
-        ]}
-      }},
-      "slots": [{"kind": "ribbon", "name": "Model", "label": "For Scale"}]
-    }],
-    "limits": {"fuel": 2000000000, "memory_mib": 64, "deadline_ms": 5000}
+    "commands": [
+      "appearance.assign",
+      "inspect.measure",
+      "sketch.create",
+      "sketch.finish",
+      "sketch.polygon.inscribed",
+      "solid.cylinder",
+      "solid.extrude",
+      "timeline.add"
+    ],
+    "entries": [
+      {
+        "name": "add",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-icon": "icons/for_scale.svg",
+          "properties": {
+            "object": {
+              "type": "string",
+              "title": "For scale",
+              "default": "banana",
+              "oneOf": [
+                {
+                  "const": "penny",
+                  "x-solidcraft-image": "pictures/penny.png",
+                  "title": "US penny (19 mm)"
+                },
+                {
+                  "const": "euro",
+                  "x-solidcraft-image": "pictures/euro.png",
+                  "title": "1 euro coin (23 mm)"
+                },
+                {
+                  "const": "pound",
+                  "x-solidcraft-image": "pictures/pound.png",
+                  "title": "UK pound coin (23 mm)"
+                },
+                {
+                  "const": "banana",
+                  "x-solidcraft-image": "pictures/banana.png",
+                  "title": "Banana (18 cm)"
+                },
+                {
+                  "const": "cat",
+                  "x-solidcraft-image": "pictures/cat.png",
+                  "title": "Cat, sitting (30 cm)"
+                },
+                {
+                  "const": "chicken",
+                  "x-solidcraft-image": "pictures/chicken.png",
+                  "title": "Chicken (40 cm)"
+                },
+                {
+                  "const": "dog",
+                  "x-solidcraft-image": "pictures/dog.png",
+                  "title": "Dog (50 cm)"
+                },
+                {
+                  "const": "human",
+                  "x-solidcraft-image": "pictures/human.png",
+                  "title": "Person (1.75 m)"
+                },
+                {
+                  "const": "horse",
+                  "x-solidcraft-image": "pictures/horse.png",
+                  "title": "Horse (1.7 m)"
+                },
+                {
+                  "const": "elephant",
+                  "x-solidcraft-image": "pictures/elephant.png",
+                  "title": "Elephant (3.2 m)"
+                },
+                {
+                  "const": "trex",
+                  "x-solidcraft-image": "pictures/trex.png",
+                  "title": "T. rex (12.3 m)"
+                },
+                {
+                  "const": "whale",
+                  "x-solidcraft-image": "pictures/whale.png",
+                  "title": "Humpback whale (14 m)"
+                },
+                {
+                  "const": "diplodocus",
+                  "x-solidcraft-image": "pictures/diplodocus.png",
+                  "title": "Diplodocus (26 m)"
+                },
+                {
+                  "const": "empire_state",
+                  "x-solidcraft-image": "pictures/empire_state.png",
+                  "title": "Empire State Building (443 m)"
+                }
+              ]
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "For Scale"
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 64,
+      "deadline_ms": 5000
+    }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "horse"
+  },
+  "expect": {
+    "model": {
+      "body_count": 7
+    },
+    "reply": {
+      "result": {
+        "object": "horse"
+      }
+    }
+  }
+}

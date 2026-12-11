@@ -1,5 +1,6 @@
 #!/bin/sh
 # Bakes every model in models-src/ into models/ at its real size, one part per colour.
+# Animated models are baked in their Idle pose, not their rest pose (a T-pose for the person).
 set -e
 cd "$(dirname "$0")/.."
 B="python -I tools/bake.py"
@@ -7,11 +8,22 @@ $B models-src/banana.glb models/banana.bin --target-mm 180 --measure length \
   --part yellow=peel --part brownDark=tips --color peel=#F2D13A
 $B models-src/cat.glb models/cat.bin --target-mm 300 \
   --part body=fur --part ear=ears --part white="white fur" --part spot=spots
-$B models-src/dog.glb models/dog.bin --target-mm 500 \
+$B models-src/chicken.glb models/chicken.bin --target-mm 400 \
+  --part "#8d300f=feathers" --part "#e9393c=comb" --part "#de9755=beak and feet" --part "#370000=eyes"
+$B models-src/dog.glb models/dog.bin --target-mm 500 --pose Idle \
   --part Main=coat --part Main_Light="light coat" --part Black="nose and eyes" \
   --part Eyes_Pupil="nose and eyes" --part Eyes_Black="nose and eyes" --part Eyes_White="eye whites"
-$B models-src/human.glb models/human.bin --target-mm 1750 \
+$B models-src/human.glb models/human.bin --target-mm 1750 --pose "HumanArmature|Man_Idle" \
   --part Shirt=shirt --part Skin=skin --part Pants="trousers and hair" --part Hair="trousers and hair" \
   --part Eyes="trousers and hair" --part Socks=shoes
-$B models-src/elephant.glb models/elephant.bin --target-mm 3200 --part Elephant_Mat=skin --color skin=#8E8A84
+$B models-src/horse.glb models/horse.bin --target-mm 1700 --pose Idle \
+  --part Main=coat --part Main_Dark="dark coat" --part Main_Light="light coat" --part Hair="mane and tail" \
+  --part Muzzle=muzzle --part Hooves=hooves --part Eye_Black=eyes --part Eye_White=eyes
+$B models-src/elephant.glb models/elephant.bin --target-mm 3200 \
+  --nearest "#4b4b49=skin" --nearest "#f4efec=tusks" --color skin=#8E8A84
+$B models-src/trex.glb models/trex.bin --target-mm 12300 --measure length --pose "Armature|TRex_Idle" \
+  --part Green=skin --part LightGreen=stripes --part LightYellow=belly --part Red=mouth --part Black="eyes and claws"
+$B models-src/whale.glb models/whale.bin --target-mm 14000 --measure length --part Top=back --part Bottom=belly
+$B models-src/diplodocus.glb models/diplodocus.bin --target-mm 26000 --measure length \
+  --part "#656474=skin" --part "#ba9f98=belly" --part "#1b1612=eyes and claws"
 $B models-src/empire-state.glb models/empire-state.bin --target-mm 443200 --part mat22=walls --part mat23=windows

@@ -1,6 +1,6 @@
 //! Opensourcecad.nl For scale plugin: puts a familiar object, at its real size, next to the part in the open design.
 //!
-//! Coins are built as exact cylinders. Everything else is a low-poly mesh baked by
+//! Coins are built exactly: a cylinder, or a sketched polygon extruded for the 12-sided pound. Everything else is a low-poly mesh baked by
 //! `tools/bake.py` (millimetres, Z up, centred on X/Y, standing on Z = 0) and added as an
 //! ordinary mesh import feature through `timeline.add`, so it stays after the plugin is removed.
 
@@ -23,15 +23,33 @@ struct MeshObject {
 const MESHES: &[MeshObject] = &[
     MeshObject { key: "banana", name: "Banana for scale", bytes: include_bytes!("../../models/banana.bin") },
     MeshObject { key: "cat", name: "Cat for scale", bytes: include_bytes!("../../models/cat.bin") },
+    MeshObject { key: "chicken", name: "Chicken for scale", bytes: include_bytes!("../../models/chicken.bin") },
     MeshObject { key: "dog", name: "Dog for scale", bytes: include_bytes!("../../models/dog.bin") },
     MeshObject { key: "human", name: "Person for scale", bytes: include_bytes!("../../models/human.bin") },
+    MeshObject { key: "horse", name: "Horse for scale", bytes: include_bytes!("../../models/horse.bin") },
     MeshObject { key: "elephant", name: "Elephant for scale", bytes: include_bytes!("../../models/elephant.bin") },
+    MeshObject { key: "trex", name: "T. rex for scale", bytes: include_bytes!("../../models/trex.bin") },
+    MeshObject { key: "whale", name: "Humpback whale for scale", bytes: include_bytes!("../../models/whale.bin") },
+    MeshObject { key: "diplodocus", name: "Diplodocus for scale", bytes: include_bytes!("../../models/diplodocus.bin") },
     MeshObject { key: "empire_state", name: "Empire State Building for scale", bytes: include_bytes!("../../models/empire-state.bin") },
 ];
 
-/// A coin: key, name, diameter and thickness in mm, and colour.
-const COINS: &[(&str, &str, f64, f64, &str)] =
-    &[("penny", "US penny for scale", 19.05, 1.52, "#B4683C"), ("euro", "1 euro coin for scale", 23.25, 2.33, "#C8A94E")];
+/// A coin: its key and name, its size across (across the corners when it has sides) and
+/// thickness in mm, its colour, and its number of sides: 0 for a round coin.
+struct Coin {
+    key: &'static str,
+    name: &'static str,
+    across: f64,
+    thickness: f64,
+    color: &'static str,
+    sides: u32,
+}
+
+const COINS: &[Coin] = &[
+    Coin { key: "penny", name: "US penny for scale", across: 19.05, thickness: 1.52, color: "#B4683C", sides: 0 },
+    Coin { key: "euro", name: "1 euro coin for scale", across: 23.25, thickness: 2.33, color: "#C8A94E", sides: 0 },
+    Coin { key: "pound", name: "UK pound coin for scale", across: 23.43, thickness: 2.8, color: "#D4B45A", sides: 12 },
+];
 
 impl Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
@@ -42,15 +60,25 @@ impl Guest for Plugin {
         let key = params.get("object").and_then(Value::as_str).unwrap_or("banana");
         let design = design_box()?;
 
-        if let Some(&(_, name, diameter, thickness, color)) = COINS.iter().find(|c| c.0 == key) {
-            let [x, y, z] = place(design, diameter, diameter);
-            let args = json!({
-                "diameter": diameter, "height": thickness, "base": [x, y, z],
-                "operation": "new_body", "name": name, "body_name": name
-            });
-            commands::run("solid.cylinder", &args.to_string())?;
-            commands::run("appearance.assign", &json!({"bodies": [name], "color": color}).to_string())?;
-            return Ok(json!({"object": key, "size_mm": [diameter, diameter, thickness]}).to_string());
+        if let Some(coin) = COINS.iter().find(|c| c.key == key) {
+            let [x, y, z] = place(design, coin.across, coin.across);
+            if coin.sides == 0 {
+                let args = json!({
+                    "diameter": coin.across, "height": coin.thickness, "base": [x, y, z],
+                    "operation": "new_body", "name": coin.name, "body_name": coin.name
+                });
+                commands::run("solid.cylinder", &args.to_string())?;
+            } else {
+                // A regular polygon prism: sketched on the floor, corners on the coin's circle.
+                commands::run("sketch.create", &json!({"plane": "XY", "offset": z}).to_string())?;
+                let polygon = json!({"center": [x, y], "radius": coin.across / 2.0, "sides": coin.sides});
+                commands::run("sketch.polygon.inscribed", &polygon.to_string())?;
+                commands::run("sketch.finish", "{}")?;
+                let extrude = json!({"distance": coin.thickness, "operation": "new", "name": coin.name, "body_name": coin.name});
+                commands::run("solid.extrude", &extrude.to_string())?;
+            }
+            commands::run("appearance.assign", &json!({"bodies": [coin.name], "color": coin.color}).to_string())?;
+            return Ok(json!({"object": key, "size_mm": [coin.across, coin.across, coin.thickness]}).to_string());
         }
 
         let object = MESHES.iter().find(|m| m.key == key).ok_or_else(|| invalid("object", format!("unknown object `{key}`")))?;

@@ -1,0 +1,16 @@
+{
+  "entry": "add",
+  "params": {
+    "object": "chicken"
+  },
+  "expect": {
+    "model": {
+      "body_count": 4
+    },
+    "reply": {
+      "result": {
+        "object": "chicken"
+      }
+    }
+  }
+}
